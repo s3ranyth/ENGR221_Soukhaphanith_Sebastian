@@ -1,0 +1,138 @@
+Planting the Seeds (Section 2.1)
+
+a. What are the values of NodeType and what do they represent?
+
+NodeType has three values:
+- SCHOOL ("School"): the root of the tree, the School of Engineering.
+- PROGRAM ("Program"): an engineering program (Electrical, Computer,
+  Civil, Mechanical). Program nodes are children of the school node.
+- FACULTY ("Faculty"): an individual professor. Faculty nodes are the
+  leaves of the tree, and they store the Professor object in their data.
+
+b. How might a node know whether it is a leaf?
+
+A node is a leaf if it has no children. In TreeNode, is_leaf() checks
+whether the children list is empty: len(self.children) == 0.
+
+c. What does the height of a node refer to?
+
+The height of a node is the number of edges on the longest path from
+that node down to a leaf. A leaf has height 0, and any other node's
+height is 1 plus the largest height among its children. In this tree,
+the root has height 2.
+
+d. What does the depth of a node refer to?
+
+The depth of a node is the number of edges from the root down to that
+node. The root has depth 0, a program node has depth 1, and a faculty
+node has depth 2. depth() works by adding 1 for each parent until it
+reaches the root.
+
+e. How can you traverse through a tree to find a particular value
+   (i.e., last_name)?
+
+Use a recursive depth-first search, which is what find() does:
+1. Check whether the current node's name matches the value. If it
+   does, return the node.
+2. If not, call find() on each child. If any child's search finds the
+   node, return it right away.
+3. If none of the children find it, return None. The return None has
+   to come after the loop, so that every child is searched.
+You could also do a breadth-first search with a queue, checking the
+tree one level at a time. For looking up a professor by last name,
+the faculty dictionary is faster than either, because it finds the
+key directly without walking the tree.
+
+Department meeting (Section 3.1)
+
+a. What is the data type of faculty_dict? What are the keys and values?
+   How would you access the information for a particular professor?
+
+faculty_dict is a dictionary (dict). The keys are professors' last
+names (strings), and the values are the matching Professor objects.
+To get a professor's information, look them up by last name:
+    prof = self.faculty_dict["Kubota"]
+or use .get(), which returns None if the name isn't in the dictionary
+instead of raising a KeyError:
+    prof = self.faculty_dict.get("Kubota")
+From there you can read the professor's attributes, such as
+prof.last_name or prof.program, or print str(prof) to show all of
+their information.
+
+b. What is the data type of program_structure?
+
+program_structure is a TreeNode. Specifically, it's the root node of
+the tree, "School of Engineering", returned by build_structure(). The
+whole tree can be reached from it by following each node's children.
+
+c. In the import_faculty() method, what data is stored in the pandas
+   data frame variable "df"? What does the lambda function do?
+
+df holds the contents of the Excel file at Preferences.FACULTY_FILE as
+a table. Each row is one faculty member, and the columns are
+FirstName, LastName, Rank, Program, and Office.
+
+The lambda is a small unnamed function that takes one row (x) and
+calls self.add_prof(x, faculty_dict). Because df.apply() is called
+with axis=1, it runs the lambda once for every row. add_prof then
+creates a Professor from that row's values and stores it in
+faculty_dict under the professor's last name. The lambda is needed
+because apply() only passes the row, so the lambda adds faculty_dict
+as the second argument.
+
+PART 4: Office hours now in session
+
+a. What is the type of self.faculty? What data does it store?
+
+self.faculty is a dictionary (dict). It's the same faculty_dict that
+ENGR_Faculty passes in when it creates the FacultyVisualizer. Its keys
+are professors' last names (strings), and its values are the matching
+Professor objects, so the visualizer can look up a professor by the
+name the user types.
+
+b. What is the type of self.root? How are we able to access the rest of
+   the tree given only the root?
+
+self.root is a TreeNode: the root of the tree, "School of
+Engineering". Every TreeNode keeps a list of its children, so starting
+from the root you can reach the program nodes through root.children,
+then each program's faculty through that program's children, and so
+on. Following the children links recursively reaches every node in the
+tree. Each node also stores its parent, so you can move back up.
+
+c. Analyze the draw_tree() method. In what order are the nodes of the
+   tree drawn?
+
+Pre-order. draw_tree() draws the current node first with draw_node(),
+then loops through its children from left to right and calls
+draw_tree() on each one. So a node is always drawn before its
+children, and each branch is drawn all the way down before moving on
+to the next sibling. That makes it a depth-first, pre-order traversal,
+not level-order.
+
+d. Starting from run(), trace how user_text is updated and passed
+   between methods to display information about the requested faculty
+   member when the Return button is pressed. What method does it get
+   passed to?
+
+1. run() starts with user_text = ''.
+2. In the main loop, each KEYDOWN event updates user_text:
+   - Backspace removes the last character: user_text = user_text[:-1]
+   - Any other key adds its character: user_text += event.unicode
+3. Each pass through the loop, user_text is passed to
+   draw_input_box(input_rect, user_text), which draws the typed text
+   inside the gray box.
+4. When Return is pressed:
+   - draw_screen(input_rect) clears the screen and redraws the tree,
+     the prompt, and an empty input box.
+   - user_text is cleaned up with .strip().capitalize() (extra spaces
+     removed, first letter capitalized to match the dictionary keys)
+     and passed to show_info().
+   - user_text is reset to '' so the box is empty for the next search.
+5. show_info(user_text) looks up the name with self.faculty.get(). If
+   it finds the professor, it displays str(prof). Otherwise it
+   displays "No record for <name>". The text is drawn near the bottom
+   right of the window.
+
+So user_text is passed to draw_input_box() while typing, and to
+show_info() when Return is pressed.
