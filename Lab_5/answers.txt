@@ -1,0 +1,25 @@
+=== Part 1: Introduction to the assignment and code ===
+
+1.1.a: How do the draw_snowflake_recursive() and draw_snowflake_stack() functions draw a full snowflake?
+- Both functions first set up the turtle with init_turtle(). Then they loop 3 times, drawing one curved side of the snowflake and turning the turtle left 120 degrees after each side. Three sides joined by 120-degree turns form the triangle shape of the full snowflake. The only difference is that draw_snowflake_recursive() draws each side with draw_curve_recursive(), while draw_snowflake_stack() uses draw_curve_stack().
+
+1.1.b: How many "sides" of the snowflake does each initial call of draw_curve_recursive() and draw_curve_stack() draw?
+- Each initial call draws exactly one side of the snowflake. That is why both draw_snowflake methods call it 3 times, once for each side of the triangle.
+
+1.1.c: How does get_time_and_mem() find the total time that a method takes to run?
+- It records the current time with time.perf_counter() right before running the method, runs the method (through memory_usage(), which also tracks memory), and then records the time again right after it finishes. The total time is the end time minus the start time.
+
+
+=== Part 4: Compare the recursive and non-recursive methods ===
+
+4.1.a: What was the memory and time taken by each of the methods?
+- Recursive Method:
+  * Memory usage: 46.59765625 MB
+  * Time taken: 5.97588 s
+- Non-Recursive (Stack) Method:
+  * Memory usage: 31.9921875 MB
+  * Time taken: 0.64337 s
+
+4.1.b: Explain why these results align with what the methods are doing "under the hood".
+- The recursive approach relies on the system's function call stack, creating a new stack frame for every single recursive step. This incurs extra overhead, resulting in higher memory consumption and a longer execution time.
+- In contrast, the non-recursive method uses an explicit list as a LIFO stack stored in heap memory, bypassing deep call-stack frame allocations and allowing it to run significantly faster and more efficiently.
