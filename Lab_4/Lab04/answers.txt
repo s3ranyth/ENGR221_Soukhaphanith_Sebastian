@@ -1,0 +1,41 @@
+======================================================================
+PART 1: INTRODUCTION TO THE ASSIGNMENT AND CODE
+======================================================================
+
+1.2.a. How is the player's location on the board represented?
+   The player's location is represented as a list of Cell objects (`self.body`), where index 0 is the head of the player and the last index is the tail.
+
+1.2.b. What method(s) are given to help access different parts of the player's "body"?
+   `get_player()` returns the head of the body list (`self.body[0]`), and `get_tail()` returns the end of the body list (`self.body[-1]`).
+
+1.2.c. What are the different movement modes of the player, and what do they mean in terms of how the player moves each turn?
+   The modes are stored in the MoveMode enum: GOING_NORTH, GOING_SOUTH, GOING_EAST, GOING_WEST, and AI_MODE. In the four direction modes, the player moves one cell in that direction every turn (the arrow keys change the mode, and the game starts in GOING_EAST). In AI_MODE (pressing 'a'), get_next_cell_ai() chooses the player's next cell each turn instead.
+
+1.2.d. Note that the player's next step is determined in the move_player() method. What is the current behavior of get_next_cell()? get_next_cell_ai()?
+   `get_next_cell()` returns the neighbor of the player's head in the current direction, or None if that would go off the board (which ends the game). In the starter code, `get_next_cell_ai()` just returned a random neighboring cell as a placeholder before AI pathfinding was implemented.
+
+======================================================================
+PART 2: GAME IMPLEMENTATION (SEARCH STRUCTURES)
+======================================================================
+
+2.2.1.a. When you add an item to a stack, where should it be added?
+   End. Stacks follow a Last-In, First-Out (LIFO) structure, so new items are pushed onto the top of the stack (the end of the underlying list) using `append()`.
+
+2.2.1.b. When you remove an item from a stack, which item should be removed?
+   End. Because of LIFO behavior, the most recently added item at the top/end of the stack is popped and removed first.
+
+2.2.1.c. When you add an item to a queue, where should it be added?
+   End. Queues follow a First-In, First-Out (FIFO) structure, so new items are enqueued at the back (the end of the list) using `append()`.
+
+2.2.1.d. When you remove an item from a queue, which item should be removed?
+   Beginning. Due to FIFO behavior, the oldest item waiting at the front (index 0) of the queue is dequeued first using `pop(0)`.
+
+======================================================================
+PART 3: COMPARE BFS AND DFS
+======================================================================
+
+3.2.a. What happens when you run AI mode with DFS? Explain why the player behaves in this way.
+   When running with DFS, the player takes long, winding paths to reach the duck instead of heading straight for it. This happens because DFS explores as deep as possible down a single path before backtracking, rather than expanding outward evenly in all directions.
+
+3.2.b. Will DFS or BFS find a shorter path to a food? Why?
+   BFS will find a shorter path because it explores outward level-by-level (all neighbors at distance 1, then distance 2, etc.), guaranteeing that the first path discovered to the food is the shortest possible path. DFS does not guarantee the shortest path.
