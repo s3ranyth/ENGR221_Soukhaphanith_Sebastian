@@ -1,0 +1,126 @@
+======================================================================
+PART 1: INTRODUCTION TO THE ASSIGNMENT AND CODE
+======================================================================
+
+1.2.a. How is a new array to be sorted created?
+   A new array is created in create_new_array(), which uses a list comprehension to make a list of random integers from random.randint(0, Preferences.MAX_VAL). Its length comes from the length parameter, which defaults to Preferences.NUM_ELEMENTS.
+
+1.2.b. When is the new array created?
+   The new array is created in restart(), not when the SortingAlgorithms object is first made (__init__ only sets an empty list). In controller.py, restart() is called when the user presses S, I, or B to pick a sorting algorithm, or R to reset with the current algorithm. So no array exists until the user picks an algorithm.
+
+1.2.c. In your own words, what does the yield keyword do in selection_sort()?
+   yield pauses selection_sort() and sends back a pair of indices to highlight, such as (min_idx, j). The next time the generator is advanced, selection_sort() picks up right where it left off. This lets the program show the sort one step at a time instead of running it all at once.
+
+1.2.d. In your own words, what is the relationship between selection_sort() and get_next_step()?
+   restart() turns selection_sort() into a generator (stored in alg_method), and get_next_step() calls next() on it. Each call to get_next_step() runs selection_sort() until its next yield, then stores the two yielded indices in outer_idx and inner_idx. When the sort finishes, it resets them to -1.
+
+1.2.e. In display.py, what are the two arguments draw() takes, and when are they updated?
+   draw() takes the array to display and the indices of the bars to highlight (outer_idx and inner_idx, which default to -1). The array changes in-place whenever the sort swaps or shifts values, and the indices change each time get_next_step() advances the sort. In controller.py, draw() is called with the latest array and indices after the user presses the right arrow (or L) to advance one step, on every cycle while continuous mode is on (toggled with space), and after any other valid key press, so it always shows the most current step.
+
+======================================================================
+PART 2: ANALYZE SELECTION SORT
+======================================================================
+
+2.2.a. At a high level, what is the approach that selection sort takes?
+   It goes through the list and, on each pass, selects the smallest element from the unsorted portion and swaps it to the front. That repeated "selecting" of the smallest item is why it is called selection sort.
+
+2.2.b. What is the time complexity of selection sort? How can you tell?
+   O(n^2). This is evident from the two nested loops, where the inner loop scans the unsorted elements for every outer loop iteration.
+
+2.2.c. What is the space complexity of selection sort? How can you tell?
+   O(1). It sorts the array in-place and only uses a few index variables (min_idx, i, j).
+
+======================================================================
+PART 3: ANALYZE AND IMPLEMENT INSERTION SORT
+======================================================================
+
+3.1.a. At a high level, what is the approach that insertion sort takes?
+   Insertion sort builds a sorted section at the front of the list, one item at a time. It takes the next unsorted item and moves it left, past every larger item, until it is in the right spot. It is called insertion sort because each item is "inserted" into its correct place in the sorted section, like sorting a hand of cards.
+
+3.1.b. What is the time complexity of insertion sort? How can you tell?
+   O(n^2). The pseudocode has a loop inside a loop: the outer for loop runs n times, and the inner while loop can run up to i times for each one, so in the worst case the total number of steps grows with n * n.
+
+3.1.c. What is the space complexity of insertion sort? How can you tell?
+   O(1). It swaps items within the same list (in-place) and only uses a couple of extra variables (i and j), no matter how big the list is.
+
+======================================================================
+PART 4: ANALYZE AND IMPLEMENT BUBBLE SORT
+======================================================================
+
+4.1.a. At a high level, what is the approach that bubble sort takes?
+   Bubble sort walks through the list comparing each pair of neighbors and swaps them if they are out of order. After each pass, the largest remaining item has "bubbled up" to the end of the list, which is why it is called bubble sort.
+
+4.1.b. What is the time complexity of bubble sort? How can you tell?
+   O(n^2). There are two nested for loops, each running up to about n times, so the number of comparisons grows with n * n.
+
+4.1.c. What is the space complexity of bubble sort? How can you tell?
+   O(1). It only swaps items within the same list and uses a couple of loop variables (i and j), so it needs no extra storage as the list grows.
+
+4.2. Output for A = [8, 1, 4, 2] (A[j] and A[j+1] are the two values compared, before any swap):
+
+   i    | j    | A[j] | A[j+1] | print(A)
+   -----|------|------|--------|-------------
+   N/A  | N/A  | N/A  | N/A    | [8, 1, 4, 2]
+   0    | 0    | 8    | 1      | [1, 8, 4, 2]
+   0    | 1    | 8    | 4      | [1, 4, 8, 2]
+   0    | 2    | 8    | 2      | [1, 4, 2, 8]
+   1    | 0    | 1    | 4      | [1, 4, 2, 8]
+   1    | 1    | 4    | 2      | [1, 2, 4, 8]
+   2    | 0    | 1    | 2      | [1, 2, 4, 8]
+
+4.3. Why can we optimize the code with "-i"?
+   After each pass of the outer loop, the largest remaining item ends up in its final spot at the end of the list. So after pass i, the last i items are already sorted and will never be swapped again. Comparing them would never change anything, so skipping them with "-i" gives the same output with fewer comparisons.
+
+4.4.a. What tool are you using?
+   Claude (Anthropic).
+
+4.4.b. What prompt did you input?
+   "Write a bubble_sort() function in Python."
+
+4.4.c. What was the output code it provided?
+   def bubble_sort(arr):
+       n = len(arr)
+       for i in range(n - 1):
+           swapped = False
+           for j in range(n - 1 - i):
+               if arr[j] > arr[j + 1]:
+                   arr[j], arr[j + 1] = arr[j + 1], arr[j]
+                   swapped = True
+           if not swapped:
+               break
+       return arr
+
+4.4.d. Does the function run in-place?
+   Yes. It swaps items directly inside the list it is given and never creates a new list. It does return the list at the end, but that is the same list object that was passed in, not a new one.
+
+4.4.e. What similarities and differences do you notice compared to the pseudocode?
+   Similarities: both use two nested loops, compare neighboring items and swap them if they are out of order, and use the same "-i" optimization in the inner loop. 
+   Differences: the AI version adds a "swapped" flag that stops the sort early if a whole pass makes no swaps (meaning the list is already sorted), it returns the list, and it does not print the list after each step.
+
+4.4.f. What, if anything, would you have done differently if you had written it yourself?
+   For this lab, I would have used self.array instead of a parameter and added yield statements so each step can be shown in the GUI, instead of returning the list. I would keep the early-exit "swapped" check, since it makes the sort faster when the list is already sorted or nearly sorted.
+
+======================================================================
+PART 5: COMPARE THE ALGORITHMS
+======================================================================
+
+5.3.a. How long does selection_sort() take to sort 100 items? 1,000? 10,000?
+   100 items: 0.000764 seconds
+   1,000 items: 0.042445 seconds
+   10,000 items: 3.470234 seconds
+
+5.3.b. How long does insertion_sort() take to sort 100 items? 1,000? 10,000?
+   100 items: 0.000169 seconds
+   1,000 items: 0.024582 seconds
+   10,000 items: 2.820723 seconds
+
+5.3.c. How long does bubble_sort() take to sort 100 items? 1,000? 10,000?
+   100 items: 0.000417 seconds
+   1,000 items: 0.061578 seconds
+   10,000 items: 7.443357 seconds
+
+5.3.d. What conclusions can you draw about Big O time complexities?
+   All three sorts are O(n^2), and all three slowed down by roughly 100x each time the list got 10x bigger (for example, selection sort went from 0.042 to 3.47 seconds), which matches n^2 growth. 
+   But their actual times were still very different: at 10,000 items, bubble sort took about 7.4 seconds while insertion sort took about 2.8 seconds. 
+   This shows that Big O only describes how the runtime grows, not how fast an algorithm actually is, because it ignores constant factors. Bubble sort was the slowest because it does the most swaps, 
+   while insertion sort was the fastest because its inner loop can stop early once the item is in place.
