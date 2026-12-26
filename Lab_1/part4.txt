@@ -1,0 +1,28 @@
+======================================================================
+PART 4: GAIN FAMILIARITY WITH READING AND WRITING PYTHON
+======================================================================
+
+4.2.a. What are the names of the functions defined in this file?
+   adventure() and create_player().
+
+4.2.b. On what line is the adventure() function called?
+   It is called at the very bottom of the file, inside the while loop: win = adventure() (line 126 in my final adventure.py).
+
+4.2.c. On what line is the create_player() function called?
+   It is called inside adventure() on line 20 of the original file: player_name, player_class = create_player() (line 23 in my final adventure.py).
+
+4.2.d. Which function is called first when the script is run?
+   adventure() is called first, from the while loop at the bottom of the file. adventure() then calls create_player() to get the player's name and specialty.
+
+4.2.e. What does the input() function do (used in lines 64 and 65)?
+   input() prints the given prompt, waits for the user to type something and press Enter, and then returns what they typed as a string. Here it is used to store the player's name and specialty.
+
+4.2.f. Looking at the if block starting on line 24, what is printed if the user inputs neither "Warrior" nor "Mage" as their specialty?
+   [FILL IN: what the original code printed in that case]
+
+4.2.g. What do you think is the purpose of the curly braces "{}" in the print statements on lines 40 and 41?
+   The curly braces are placeholders. The .format() method replaces each {} with the value passed into it, so the print statements show the player's current health and mana values in the text.
+
+4.2.h. As written, the script runs in an infinite loop. What line in the adventure() function could you change to prevent this?
+   The "return 0" line at the end of adventure(). The while loop keeps running as long as win == 0, so changing it to return something else (like return 1) when the player wins lets the loop end.
+
