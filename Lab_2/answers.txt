@@ -1,0 +1,18 @@
+======================================================================
+PART 1: INTRODUCTION TO THE ASSIGNMENT AND CODE
+======================================================================
+
+1.2.a. How do we access values from the Preferences file?
+   We import the Preferences class at the top of gameData.py with "from preferences import Preferences", and then access its values as class attributes using dot notation, for example Preferences.NUM_ROWS, Preferences.NUM_COLS, or Preferences.MAX_FOOD. We don't need to create a Preferences object to use them.
+
+1.2.b. What type is self.board?
+   self.board is a list. More specifically, it is a 2D list (a list of lists), created with a nested list comprehension that makes NUM_ROWS rows, each with NUM_COLS columns.
+
+1.2.c. What type is each element of self.board?
+   Each element of self.board is a list representing one row of the board, and each item inside those rows is a Cell object (created with Cell(row, col)).
+
+1.2.d. How do we access a cell on the board?
+   We index the board with the row first and then the column: self.board[row][col]. For example, self.board[0][0] is the top-left cell, and self.board[Preferences.NUM_ROWS - 1][Preferences.NUM_COLS - 1] is the bottom-right cell.
+
+1.2.e. How do we change the type of a cell?
+   We call one of the Cell's "become" methods on that cell: become_empty(), become_player(), become_food(), or become_enemy(). Each one sets the cell's private __cell_type attribute to the matching value in the CellType enum (EMPTY, PLAYER, FOOD, or ENEMY). For example, self.player.become_player() makes the player's cell a player cell, and target_cell.become_food() turns an empty cell into food.
